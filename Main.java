@@ -1,65 +1,63 @@
-class BusReservation {
-    boolean seatBooked = false;
+import java.util.Scanner;
 
-    // Without synchronization
-    void bookSeat(String customer) {
-        if (!seatBooked) {
-            System.out.println(customer + " is trying to book the seat");
+enum Result {
+    PASS, FAIL, ABSENT
+}
 
-            try {
-                Thread.sleep(100);
-            } catch (InterruptedException e) {
-                System.out.println(e);
-            }
+class Student {
+    String USN;
+    String Name;
+    Integer Marks;
+    Result Status;
 
-            seatBooked = true;
-            System.out.println(customer + " successfully booked the seat");
+    Student(String usn, String name, Integer marks) {
+        USN = usn;
+        Name = name;
+        Marks = marks;
+    }
+
+    void calculateResult() {
+        // Unboxing
+        int m = Marks;
+
+        if (m == -1) {
+            Status = Result.ABSENT;
+        } else if (m >= 40) {
+            Status = Result.PASS;
         } else {
-            System.out.println(customer + " failed. Seat already booked");
+            Status = Result.FAIL;
         }
     }
 
-    // With synchronization
-    synchronized void bookSeatSync(String customer) {
-        if (!seatBooked) {
-            System.out.println(customer + " is trying to book the seat");
-
-            seatBooked = true;
-            System.out.println(customer + " successfully booked the seat");
-        } else {
-            System.out.println(customer + " failed. Seat already booked");
-        }
+    void display() {
+        System.out.println("\nStudent Details");
+        System.out.println("USN: " + USN);
+        System.out.println("Name: " + Name);
+        System.out.println("Marks: " + Marks);
+        System.out.println("Result: " + Status);
     }
 }
 
 public class Main {
-    public static void main(String[] args) throws InterruptedException {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
 
-        System.out.println("WITHOUT SYNCHRONIZATION");
+        System.out.print("Enter USN: ");
+        String usn = sc.nextLine();
 
-        BusReservation bus1 = new BusReservation();
+        System.out.print("Enter Name: ");
+        String name = sc.nextLine();
 
-        Thread t1 = new Thread(() -> bus1.bookSeat("Customer 1"));
-        Thread t2 = new Thread(() -> bus1.bookSeat("Customer 2"));
+        System.out.print("Enter Marks: ");
+        int marks = sc.nextInt();
 
-        t1.start();
-        t2.start();
+        // Autoboxing: int converted to Integer
+        Student s = new Student(usn, name, marks);
 
-        t1.join();
-        t2.join();
+        s.calculateResult();
+        s.display();
 
-        System.out.println("\nWITH SYNCHRONIZATION");
-
-        BusReservation bus2 = new BusReservation();
-
-        Thread t3 = new Thread(() -> bus2.bookSeatSync("Customer 1"));
-        Thread t4 = new Thread(() -> bus2.bookSeatSync("Customer 2"));
-
-        t3.start();
-        t4.start();
-
-        t3.join();
-        t4.join();
+        sc.close();
         
         System.out.println("\nIshan L. Patil\n1WN25CS096");
     }
